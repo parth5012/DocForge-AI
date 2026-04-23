@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DocForge AI — Smart DOCX Editor</title>
+  <meta name="description" content="AI-powered DOCX editor for resumes and lab practical files. Generate, edit and format Word documents instantly." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ── Animated Background ───────────────────────────────── -->
+  <div class="bg-orbs">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <!-- ── Header / Hero ─────────────────────────────────────── -->
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="logo">
+        <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+          <rect width="36" height="36" rx="10" fill="url(#lg1)"/>
+          <path d="M10 9h10l6 6v12H10V9z" fill="rgba(255,255,255,0.15)" stroke="white" stroke-width="1.5"/>
+          <path d="M20 9v6h6" fill="none" stroke="white" stroke-width="1.5"/>
+          <line x1="13" y1="18" x2="23" y2="18" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="13" y1="21" x2="23" y2="21" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="13" y1="24" x2="19" y2="24" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+          <defs>
+            <linearGradient id="lg1" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#6366f1"/>
+              <stop offset="1" stop-color="#3b82f6"/>
+            </linearGradient>
+          </defs>
+        </svg>
+        <span>DocForge <span class="ai-badge">AI</span></span>
+      </div>
+      <div class="hero-text">
+        <h1>Craft Perfect Documents<br/><span class="gradient-text">Powered by AI</span></h1>
+        <p>Generate professional resumes & lab practical files, or edit any DOCX with plain English — all in seconds.</p>
+      </div>
+      <div class="hero-pills">
+        <span class="pill">✦ Gemini 1.5 Flash</span>
+        <span class="pill">✦ python-docx</span>
+        <span class="pill">✦ Instant Download</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ── API Key Banner ──────────────────────────────────────── -->
+  <div id="api-banner" class="api-banner hidden">
+    <span>⚠️ Gemini API key not configured.</span>
+    <a href="https://aistudio.google.com/app/apikey" target="_blank">Get a free key →</a>
+    <span>then add it to your <code>.env</code> file.</span>
+  </div>
+
+  <!-- ── Main Container ─────────────────────────────────────── -->
+  <main class="container">
+
+    <!-- Tab Navigation -->
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" id="tab-resume" role="tab" aria-selected="true" onclick="switchTab('resume')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        Resume Builder
+      </button>
+      <button class="tab-btn" id="tab-practical" role="tab" aria-selected="false" onclick="switchTab('practical')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2V9M9 21H5a2 2 0 0 1-2-2V9m0 0h18"/></svg>
+        Practical File
+      </button>
+      <button class="tab-btn" id="tab-edit" role="tab" aria-selected="false" onclick="switchTab('edit')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        Edit DOCX
+      </button>
+    </nav>
+
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <!--  TAB 1: RESUME BUILDER                                  -->
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <section id="panel-resume" class="panel active" role="tabpanel">
+      <div class="panel-grid">
+        <!-- Left: Form -->
+        <div class="form-col">
+
+          <!-- Personal Info -->
+          <div class="card">
+            <h2 class="card-title">
+              <span class="card-icon">👤</span> Personal Information
+            </h2>
+            <div class="form-row-2">
+              <div class="field">
+                <label for="r-name">Full Name *</label>
+                <input id="r-name" type="text" placeholder="Jane Doe" />
+              </div>
+              <div class="field">
+                <label for="r-title">Job Title / Role</label>
+                <input id="r-title" type="text" placeholder="Software Engineer" />
+              </div>
+            </div>
+            <div class="form-row-2">
+              <div class="field">
+                <label for="r-email">Email</label>
+                <input id="r-email" type="email" placeholder="jane@example.com" />
+              </div>
+              <div class="field">
+                <label for="r-phone">Phone</label>
+                <input id="r-phone" type="text" placeholder="+91 98765 43210" />
+              </div>
+            </div>
+            <div class="form-row-2">
+              <div class="field">
+                <label for="r-location">Location</label>
+                <input id="r-location" type="text" placeholder="Mumbai, India" />
+              </div>
+              <div class="field">
+                <label for="r-linkedin">LinkedIn URL</label>
+                <input id="r-linkedin" type="text" placeholder="linkedin.com/in/janedoe" />
+              </div>
+            </div>
+            <div class="field">
+              <label for="r-github">GitHub URL</label>
+              <input id="r-github" type="text" placeholder="github.com/janedoe" />
+            </div>
+          </div>
+
+          <!-- Experience -->
+          <div class="card">
+            <div class="card-header-row">
+              <h2 class="card-title"><span class="card-icon">💼</span> Work Experience</h2>
+              <button class="btn-ghost" onclick="addExperience()">+ Add</button>
+            </div>
+            <div id="experience-list">
+              <!-- Dynamically added -->
+            </div>
+            <button class="btn-dashed" onclick="addExperience()">+ Add Experience</button>
+          </div>
+
+          <!-- Education -->
+          <div class="card">
+            <div class="card-header-row">
+              <h2 class="card-title"><span class="card-icon">🎓</span> Education</h2>
+              <button class="btn-ghost" onclick="addEducation()">+ Add</button>
+            </div>
+            <div id="education-list"></div>
+            <button class="btn-dashed" onclick="addEducation()">+ Add Education</button>
+          </div>
+
+          <!-- Skills -->
+          <div class="card">
+            <h2 class="card-title"><span class="card-icon">⚡</span> Skills</h2>
+            <div class="field">
+              <label for="r-tech-skills">Technical Skills <span class="hint">(comma separated)</span></label>
+              <input id="r-tech-skills" type="text" placeholder="Python, React, SQL, Docker, AWS..." />
+            </div>
+            <div class="field">
+              <label for="r-soft-skills">Soft Skills <span class="hint">(comma separated)</span></label>
+              <input id="r-soft-skills" type="text" placeholder="Leadership, Communication, Problem Solving..." />
+            </div>
+          </div>
+
+          <!-- Projects -->
+          <div class="card">
+            <div class="card-header-row">
+              <h2 class="card-title"><span class="card-icon">🚀</span> Projects</h2>
+              <button class="btn-ghost" onclick="addProject()">+ Add</button>
+            </div>
+            <div id="projects-list"></div>
+            <button class="btn-dashed" onclick="addProject()">+ Add Project</button>
+          </div>
+
+          <!-- Extra Prompt -->
+          <div class="card">
+            <h2 class="card-title"><span class="card-icon">✨</span> AI Instructions</h2>
+            <div class="field">
+              <label for="r-extra-prompt">Extra instructions for AI <span class="hint">(optional)</span></label>
+              <textarea id="r-extra-prompt" rows="3" placeholder="e.g. 'Focus on backend skills', 'Make it suitable for a startup', 'Highlight leadership'"></textarea>
+            </div>
+          </div>
+
+          <!-- Generate Button -->
+          <button class="btn-primary btn-large" id="btn-gen-resume" onclick="generateResume()">
+            <span class="btn-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            </span>
+            Generate Resume with AI
+          </button>
+        </div>
+
+        <!-- Right: Tips -->
+        <div class="tips-col">
+          <div class="tips-card">
+            <h3>📋 Tips for Best Results</h3>
+            <ul>
+              <li>Fill in as much detail as possible — the AI expands on what you provide.</li>
+              <li>For experience, write a short description; AI will convert it to 3 bullet points.</li>
+              <li>Skills are automatically categorized and formatted.</li>
+              <li>Use AI Instructions to tailor the resume for a specific role.</li>
+            </ul>
+          </div>
+          <div class="tips-card feature-card">
+            <h3>🎨 What You Get</h3>
+            <ul>
+              <li>ATS-friendly format</li>
+              <li>Professional typography (Calibri)</li>
+              <li>Blue accent headings with rules</li>
+              <li>Tabbed experience layout</li>
+              <li>Instant .docx download</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <!--  TAB 2: PRACTICAL FILE                                  -->
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <section id="panel-practical" class="panel" role="tabpanel">
+      <div class="panel-grid">
+        <div class="form-col">
+
+          <!-- College Info -->
+          <div class="card">
+            <h2 class="card-title"><span class="card-icon">🏛️</span> College / Institute Details</h2>
+            <div class="field">
+              <label for="p-college">College / Institute Name</label>
+              <input id="p-college" type="text" placeholder="ABC Institute of Technology" />
+            </div>
+            <div class="form-row-2">
+              <div class="field">
+                <label for="p-dept">Department</label>
+                <input id="p-dept" type="text" placeholder="Computer Science & Engineering" />
+              </div>
+              <div class="field">
+                <label for="p-subject">Subject / Lab Name</label>
+                <input id="p-subject" type="text" placeholder="Data Structures Lab" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Student Info -->
+          <div class="card">
+            <h2 class="card-title"><span class="card-icon">👨‍🎓</span> Student Details</h2>
+            <div class="form-row-2">
+              <div class="field">
+                <label for="p-student-name">Student Name</label>
+                <input id="p-student-name" type="text" placeholder="Rahul Sharma" />
+              </div>
+              <div class="field">
+                <label for="p-roll">Roll Number</label>
+                <input id="p-roll" type="text" placeholder="CS2021045" />
+              </div>
+            </div>
+            <div class="form-row-2">
+              <div class="field">
+                <label for="p-semester">Semester</label>
+                <input id="p-semester" type="text" placeholder="5th Semester" />
+              </div>
+              <div class="field">
+                <label for="p-year">Academic Year</label>
+                <input id="p-year" type="text" placeholder="2024–25" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Experiment Details -->
+          <div class="card">
+            <h2 class="card-title"><span class="card-icon">🔬</span> Experiment Details</h2>
+            <div class="form-row-2">
+              <div class="field">
+                <label for="p-exp-no">Experiment No.</label>
+                <input id="p-exp-no" type="text" placeholder="1" />
+              </div>
+              <div class="field">
+                <label for="p-date">Date</label>
+                <input id="p-date" type="date" />
+              </div>
+            </div>
+            <div class="field">
+              <label for="p-exp-name">Experiment Name / Topic *</label>
+              <input id="p-exp-name" type="text" placeholder="Implementation of Bubble Sort Algorithm" />
+            </div>
+            <div class="form-row-2">
+              <div class="field">
+                <label for="p-language">Programming Language</label>
+                <select id="p-language">
+                  <option value="Python">Python</option>
+                  <option value="C">C</option>
+                  <option value="C++">C++</option>
+                  <option value="Java">Java</option>
+                  <option value="JavaScript">JavaScript</option>
+                  <option value="SQL">SQL</option>
+                  <option value="R">R</option>
+                  <option value="MATLAB">MATLAB</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="p-topic-area">Topic Area</label>
+                <select id="p-topic-area">
+                  <option value="Data Structures & Algorithms">DS & Algorithms</option>
+                  <option value="Operating Systems">Operating Systems</option>
+                  <option value="Database Management">Database (DBMS)</option>
+                  <option value="Computer Networks">Computer Networks</option>
+                  <option value="Web Development">Web Development</option>
+                  <option value="Machine Learning">Machine Learning</option>
+                  <option value="Software Engineering">Software Engineering</option>
+                  <option value="General Programming">General Programming</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label for="p-extra">Additional context for AI <span class="hint">(optional)</span></label>
+              <textarea id="p-extra" rows="2" placeholder="e.g. 'Include time complexity analysis', 'Add a graph traversal variant'"></textarea>
+            </div>
+          </div>
+
+          <button class="btn-primary btn-large" id="btn-gen-practical" onclick="generatePractical()">
+            <span class="btn-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            </span>
+            Generate Practical File with AI
+          </button>
+        </div>
+
+        <div class="tips-col">
+          <div class="tips-card">
+            <h3>📚 Sections Generated</h3>
+            <ul>
+              <li><strong>Aim</strong> — Clear experiment objective</li>
+              <li><strong>Theory</strong> — 3–4 academic paragraphs</li>
+              <li><strong>Requirements</strong> — Software/hardware list</li>
+              <li><strong>Procedure</strong> — Numbered steps</li>
+              <li><strong>Code</strong> — Complete working program</li>
+              <li><strong>Expected Output</strong></li>
+              <li><strong>Result</strong> — Conclusion statement</li>
+              <li><strong>Viva Questions</strong> — 5 Q&A pairs</li>
+            </ul>
+          </div>
+          <div class="tips-card feature-card">
+            <h3>📐 Formatting</h3>
+            <ul>
+              <li>College header with dept & subject</li>
+              <li>Student info table</li>
+              <li>Experiment number header</li>
+              <li>Code in Courier New</li>
+              <li>Signature section</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <!--  TAB 3: EDIT DOCX                                       -->
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <section id="panel-edit" class="panel" role="tabpanel">
+      <div class="panel-grid">
+        <div class="form-col">
+
+          <!-- Upload Zone -->
+          <div class="card">
+            <h2 class="card-title"><span class="card-icon">📁</span> Upload DOCX File</h2>
+            <div class="upload-zone" id="upload-zone"
+                 ondragover="handleDragOver(event)"
+                 ondragleave="handleDragLeave(event)"
+                 ondrop="handleDrop(event)"
+                 onclick="document.getElementById('file-input').click()">
+              <input type="file" id="file-input" accept=".docx" style="display:none" onchange="handleFileSelect(event)" />
+              <div class="upload-icon">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              </div>
+              <p class="upload-title">Drop your .docx file here</p>
+              <p class="upload-sub">or click to browse</p>
+            </div>
+            <!-- File Info (hidden until file uploaded) -->
+            <div id="file-info" class="file-info hidden">
+              <div class="file-chip">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                <span id="file-name-display">file.docx</span>
+                <span id="file-word-count" class="word-count"></span>
+                <button class="remove-file" onclick="removeFile()">✕</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Extracted Preview -->
+          <div id="extracted-preview" class="card hidden">
+            <h2 class="card-title"><span class="card-icon">👁️</span> Document Preview</h2>
+            <div class="doc-preview" id="doc-preview-text"></div>
+          </div>
+
+          <!-- Edit Instructions -->
+          <div class="card">
+            <h2 class="card-title"><span class="card-icon">✏️</span> Edit Instructions</h2>
+            <div class="field">
+              <label for="edit-instruction">What changes do you want? <span class="hint">plain English</span></label>
+              <textarea id="edit-instruction" rows="5"
+                placeholder="Examples:&#10;• 'Update the summary to match a data scientist role'&#10;• 'Make all bullet points more concise and impactful'&#10;• 'Change the company name from X Corp to Y Solutions'&#10;• 'Add a skills section with Python, Pandas, and SQL'"></textarea>
+            </div>
+          </div>
+
+          <!-- Quick Presets -->
+          <div class="card">
+            <h2 class="card-title"><span class="card-icon">⚡</span> Quick Edit Presets</h2>
+            <div class="presets-grid">
+              <button class="preset-btn" onclick="applyPreset('Make all bullet points more action-oriented and ATS-friendly')">
+                🎯 Improve Bullets
+              </button>
+              <button class="preset-btn" onclick="applyPreset('Rewrite the summary section to be more compelling and concise (2-3 sentences)')">
+                📝 Rewrite Summary
+              </button>
+              <button class="preset-btn" onclick="applyPreset('Fix any grammatical errors and improve sentence flow throughout the document')">
+                🔤 Fix Grammar
+              </button>
+              <button class="preset-btn" onclick="applyPreset('Make the tone more professional and formal throughout')">
+                👔 Formalize Tone
+              </button>
+              <button class="preset-btn" onclick="applyPreset('Quantify achievements with numbers and metrics where possible')">
+                📊 Add Metrics
+              </button>
+              <button class="preset-btn" onclick="applyPreset('Shorten the document by removing redundancy while keeping all key information')">
+                ✂️ Make Concise
+              </button>
+            </div>
+          </div>
+
+          <button class="btn-primary btn-large" id="btn-edit" onclick="editDocx()">
+            <span class="btn-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+            </span>
+            Apply AI Edits
+          </button>
+        </div>
+
+        <div class="tips-col">
+          <div class="tips-card">
+            <h3>💡 How It Works</h3>
+            <ul>
+              <li>Upload any .docx file (resume, report, assignment, etc.)</li>
+              <li>The AI reads the full content</li>
+              <li>Describe your changes in plain English</li>
+              <li>Download the edited .docx</li>
+            </ul>
+          </div>
+          <div class="tips-card feature-card">
+            <h3>🛡️ What's Preserved</h3>
+            <ul>
+              <li>Original document structure</li>
+              <li>Fonts, sizes, colors</li>
+              <li>Bold, italic formatting</li>
+              <li>Tables and lists</li>
+            </ul>
+          </div>
+          <!-- Chat Panel -->
+          <div class="card chat-card">
+            <h3 class="card-title"><span class="card-icon">💬</span> Chat with Doc</h3>
+            <div class="chat-messages" id="chat-messages">
+              <div class="chat-msg bot">Upload a document and start chatting with it!</div>
+            </div>
+            <div class="chat-input-row">
+              <input type="text" id="chat-input" placeholder="Ask something about the doc..." onkeydown="if(event.key==='Enter')sendChat()" />
+              <button class="btn-chat-send" onclick="sendChat()">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <!--  RESULT PANEL                                           -->
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <div id="result-panel" class="result-panel hidden">
+      <div class="result-inner">
+        <div class="result-header">
+          <div class="result-success-icon">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+          </div>
+          <div>
+            <h3 id="result-title">Document Ready!</h3>
+            <p id="result-subtitle" class="result-sub">Your document has been generated successfully.</p>
+          </div>
+        </div>
+
+        <!-- Preview -->
+        <div class="result-preview" id="result-preview"></div>
+
+        <!-- Download -->
+        <div class="download-row">
+          <input type="text" id="download-filename" class="filename-input" placeholder="document.docx" />
+          <button class="btn-download" id="btn-download" onclick="downloadFile()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Download .docx
+          </button>
+          <button class="btn-ghost-light" onclick="resetResult()">✕ Close</button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ── Loading Overlay ──────────────────────────────────────── -->
+  <div id="loading-overlay" class="loading-overlay hidden">
+    <div class="loading-card">
+      <div class="ai-spinner">
+        <div class="spinner-ring"></div>
+        <div class="spinner-ring ring2"></div>
+        <div class="spinner-ring ring3"></div>
+        <svg class="spinner-logo" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#6366f1" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+      </div>
+      <p class="loading-title" id="loading-title">AI is working...</p>
+      <p class="loading-sub" id="loading-sub">Generating content with Gemini 1.5 Flash</p>
+      <div class="loading-steps">
+        <div class="step active" id="step-1">📡 Sending to Gemini</div>
+        <div class="step" id="step-2">🧠 Generating content</div>
+        <div class="step" id="step-3">📄 Formatting DOCX</div>
+        <div class="step" id="step-4">✅ Finalizing</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Toast Notifications ──────────────────────────────────── -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
